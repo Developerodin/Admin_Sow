@@ -74,20 +74,18 @@ export const Rates = () => {
     setValue(newValue);
   };
 
-  const handleSearch = () => {
-    // const filteredData = rows.filter((row) =>
-    //   Object.values(row)
-    //     .filter((value) => typeof value === 'string') // Filter only string values
-    //     .some((value) =>
-    //       value.toLowerCase().includes(searchInput.toLowerCase())
-    //     )
-    // );
-    // setFilterRows(filteredData);
-  };
+  const handleSearch = () => {};
   const handleResetFilter = () => {
     setSearchInput("");
-    // setFilterRows(rows);
   };
+
+  const filteredRatesCategories = (CategoriesData || []).filter((el) => {
+    const q = (searchInput || "").trim().toLowerCase();
+    if (!q) return true;
+    return [el.name, el.description]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q));
+  });
   const getCategories = async () => {
     try {
       const response = await axios.get(`${Base_url}categories`);
@@ -242,9 +240,27 @@ export const Rates = () => {
 
        <Grid container spacing={3}>
         {
-          SubCatogryData && Object.entries(SubCatogryData).map(([category, subCategories]) => (
-            subCategories.map((el, index) => (
-              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
+          SubCatogryData && Object.entries(SubCatogryData)
+            .filter(([category]) => {
+              const q = (searchInput || "").trim().toLowerCase();
+              if (!q) return true;
+              // Prefer categories matching search; also keep if any subcategory matches later
+              return (
+                filteredRatesCategories.some((c) => c.name === category) ||
+                String(category).toLowerCase().includes(q)
+              );
+            })
+            .map(([category, subCategories]) => (
+            (subCategories || [])
+              .filter((el) => {
+                const q = (searchInput || "").trim().toLowerCase();
+                if (!q) return true;
+                return [el.name, el.description, category]
+                  .filter(Boolean)
+                  .some((v) => String(v).toLowerCase().includes(q));
+              })
+              .map((el, index) => (
+              <Grid item xs={12} sm={6} md={4} lg={3} key={`${category}-${index}`}>
                 <RatesCard Data={el} />
               </Grid>
             ))

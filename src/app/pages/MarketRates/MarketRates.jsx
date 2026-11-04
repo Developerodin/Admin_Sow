@@ -1058,6 +1058,50 @@ export const MarketRates = () => {
         return `${day}-${month}-${year} ${hours}:${minutes} ${amPm}`;
       };
 
+      const handleEditRate = useCallback(
+        async (mandiRatesDocId, priceEntryId, category, subCategoryRaw, currentPrice, currentUnit) => {
+          if (!mandiRatesDocId || !priceEntryId) {
+            alert("Missing document/entry id for an exact edit.");
+            return;
+          }
+          const subLabel =
+            subCategoryRaw == null || subCategoryRaw === ""
+              ? "(no sub-category)"
+              : subCategoryRaw;
+          const input = window.prompt(
+            `Edit price for ${category} - ${subLabel}\nEnter new price (current: ${currentPrice ?? ""}):`,
+            currentPrice != null ? String(currentPrice) : ""
+          );
+          if (input == null) return;
+          const newPrice = Number(String(input).trim());
+          if (!Number.isFinite(newPrice)) {
+            alert("Please enter a valid number.");
+            return;
+          }
+          try {
+            const response = await axios.patch(
+              `${Base_url}mandiRates/prices/${mandiRatesDocId}/${priceEntryId}`,
+              {
+                newPrice,
+                unit: currentUnit || undefined,
+              }
+            );
+            if (response.status === 200) {
+              setUpdate((prev) => prev + 1);
+              alert("Rate updated successfully.");
+            }
+          } catch (error) {
+            alert(
+              error.response?.data?.message ||
+                error.response?.data?.error ||
+                error.message ||
+                "Failed to update rate"
+            );
+          }
+        },
+        []
+      );
+
       const handleDelete = useCallback(
         async (mandiRatesDocId, priceEntryId, category, subCategoryRaw) => {
           if (!mandiRatesDocId || !priceEntryId) {
@@ -1246,23 +1290,43 @@ export const MarketRates = () => {
           );
         } else if (colName === "Action") {
           displayRow[colName] = (
-            <Button
-              variant="contained"
-              color="error"
-              size="small"
-              startIcon={<DeleteIcon />}
-              onClick={() =>
-                handleDelete(
-                  item.mandiRatesDocId,
-                  item.priceEntryId,
-                  item.categoryRaw,
-                  item.subCategoryRaw
-                )
-              }
-              disabled={!item.mandiRatesDocId || !item.priceEntryId}
-            >
-              Delete
-            </Button>
+            <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                onClick={() =>
+                  handleEditRate(
+                    item.mandiRatesDocId,
+                    item.priceEntryId,
+                    item.categoryRaw,
+                    item.subCategoryRaw,
+                    item.Price,
+                    item.Unit
+                  )
+                }
+                disabled={!item.mandiRatesDocId || !item.priceEntryId}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="contained"
+                color="error"
+                size="small"
+                startIcon={<DeleteIcon />}
+                onClick={() =>
+                  handleDelete(
+                    item.mandiRatesDocId,
+                    item.priceEntryId,
+                    item.categoryRaw,
+                    item.subCategoryRaw
+                  )
+                }
+                disabled={!item.mandiRatesDocId || !item.priceEntryId}
+              >
+                Delete
+              </Button>
+            </Box>
           );
         } else {
           // Use mapped key if exists, otherwise use column name as-is
@@ -1277,6 +1341,7 @@ export const MarketRates = () => {
   }, [
     MarketData,
     handleDelete,
+    handleEditRate,
     selectedEntries,
     toggleEntrySelection,
   ]);

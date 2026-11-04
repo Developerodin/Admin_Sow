@@ -100,19 +100,9 @@ const navigate = useNavigate()
     setValue(newValue);
   };
 
-  const handleSearch = () => {
-    // const filteredData = rows.filter((row) =>
-    //   Object.values(row)
-    //     .filter((value) => typeof value === 'string') // Filter only string values
-    //     .some((value) =>
-    //       value.toLowerCase().includes(searchInput.toLowerCase())
-    //     )
-    // );
-    // setFilterRows(filteredData);
-  };
+  const handleSearch = () => {};
   const handleResetFilter = () => {
     setSearchInput('');
-    // setFilterRows(rows);
   };
 
   const handelAddUsers = () =>{
@@ -185,7 +175,22 @@ const navigate = useNavigate()
     { name: "Delete" },
   ];
 
-  const rows = AllUsersData.results?.map((el) => {
+  const filteredUsers = (AllUsersData.results || []).filter((el) => {
+    const q = (searchInput || '').trim().toLowerCase();
+    if (!q) return true;
+    return [
+      el.firstName,
+      el.lastName,
+      el.phoneNumber,
+      el.email,
+      el.profileType,
+      el.referralCode,
+    ]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q));
+  });
+
+  const rows = filteredUsers.map((el) => {
     return {
       Name: `${el.firstName} ${el.lastName}`,
       'Phone Number': el.phoneNumber,

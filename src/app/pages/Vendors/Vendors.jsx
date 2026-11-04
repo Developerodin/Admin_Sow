@@ -112,20 +112,25 @@ export const Vendors = () => {
     setValue(newValue);
   };
 
+  const matchesSearch = (user) => {
+    const q = (searchInput || "").trim().toLowerCase();
+    if (!q) return true;
+    return [user.name, user.phoneNumber, user.email, user.businessName, user.registerAs]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q));
+  };
+
   const handleSearch = () => {
-    // const filteredData = rows.filter((row) =>
-    //   Object.values(row)
-    //     .filter((value) => typeof value === 'string') // Filter only string values
-    //     .some((value) =>
-    //       value.toLowerCase().includes(searchInput.toLowerCase())
-    //     )
-    // );
-    // setFilterRows(filteredData);
+    // Client-side filter applied via matchesSearch on render
   };
   const handleResetFilter = () => {
     setSearchInput("");
-    // setFilterRows(rows);
   };
+
+  const filteredCollectors = CollectorsData.filter(matchesSearch);
+  const filteredWholesalers = WholesalersData.filter(matchesSearch);
+  const filteredMediators = MediatorsData.filter(matchesSearch);
+  const filteredFactory = FactoryData.filter(matchesSearch);
 
   const handelAddVendors = () => [navigate("add")];
 
@@ -312,6 +317,23 @@ export const Vendors = () => {
     }));
   };
 
+  const sendKycReminder = async (userId, force = false) => {
+    try {
+      const response = await axios.post(`${Base_url}b2bUser/kyc-reminder`, {
+        userId,
+        force,
+      });
+      const result = response.data?.results?.[0];
+      if (result?.ok) {
+        alert('KYC reminder sent (push + in-app).');
+      } else {
+        alert(result?.reason || response.data?.message || 'Reminder not sent');
+      }
+    } catch (error) {
+      alert(error.response?.data?.message || error.message);
+    }
+  };
+
   const updateKycStatus = async () => {
     if (!selectedKycData || !kycStatusUpdate.status) {
       alert('Please select a status');
@@ -404,7 +426,7 @@ export const Vendors = () => {
     { name: "Delete" }
   ];
 
-  const rows = CollectorsData.map((collector, index) => ({
+  const rows = filteredCollectors.map((collector, index) => ({
     name: (
       <span
         style={{ color: "#1976d2", cursor: "pointer", textDecoration: "underline" }}
@@ -425,7 +447,7 @@ export const Vendors = () => {
     delete: <DeleteIcon onClick={() => handleDeleteClick(collector.id)}/>
   }));
 
-  const rows2 = WholesalersData.map((wholesaler, index) => ({
+  const rows2 = filteredWholesalers.map((wholesaler, index) => ({
     name: (
       <span
         style={{ color: "#1976d2", cursor: "pointer", textDecoration: "underline" }}
@@ -446,7 +468,7 @@ export const Vendors = () => {
     delete: <DeleteIcon onClick={() => handleDeleteClick(wholesaler.id)}/>
   }));
 
-  const rows3 = MediatorsData.map((mediator, index) => ({
+  const rows3 = filteredMediators.map((mediator, index) => ({
     name: (
       <span
         style={{ color: "#1976d2", cursor: "pointer", textDecoration: "underline" }}
@@ -467,7 +489,7 @@ export const Vendors = () => {
     delete: <DeleteIcon onClick={() => handleDeleteClick(mediator.id)}/>
   }));
 
-  const rows4 = FactoryData.map((factory, index) => ({
+  const rows4 = filteredFactory.map((factory, index) => ({
     name: (
       <span
         style={{ color: "#1976d2", cursor: "pointer", textDecoration: "underline" }}
@@ -1133,7 +1155,15 @@ export const Vendors = () => {
                     />
                   </Box>
 
-                  <Box style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+                  <Box style={{ display: "flex", gap: "10px", justifyContent: "flex-end", flexWrap: "wrap" }}>
+                    <Button
+                      variant="outlined"
+                      color="warning"
+                      onClick={() => sendKycReminder(currentKycUserId, true)}
+                      disabled={!currentKycUserId || isUpdatingKyc}
+                    >
+                      Send KYC Reminder
+                    </Button>
                     <Button
                       variant="outlined"
                       onClick={handleKycModalClose}

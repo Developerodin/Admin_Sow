@@ -34,7 +34,7 @@ const handelSalesView = ()=>{
         <Box style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:"1px dashed grey"}}>
             <Box>
             <Typography style={{fontSize:"40px",fontWeight:600,fontFamily:"sans-serif"}} >
-             Sales
+             Enquiry
             </Typography>
             </Box>
            

@@ -4,15 +4,8 @@ import {I18nProvider} from '../_metronic/i18n/i18nProvider'
 import {LayoutProvider, LayoutSplashScreen} from '../_metronic/layout/core'
 import {MasterInit} from '../_metronic/layout/MasterInit'
 import {AuthInit} from './modules/auth'
-import axios from 'axios'
-
-
 
 const App = () => {
-  
-  
-
-  
   return (
     <Suspense fallback={<LayoutSplashScreen />}>
       <I18nProvider>

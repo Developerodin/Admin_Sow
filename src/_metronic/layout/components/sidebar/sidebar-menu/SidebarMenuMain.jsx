@@ -117,12 +117,26 @@ const SidebarMenuMain = () => {
         fontIcon="bi-layers"
       />
 
+<SidebarMenuItem
+        to="/memberships"
+        icon={<PaymentsIcon style={{ color: "orange", fontSize: "25px" }} />}
+        title="Memberships"
+        fontIcon="bi-layers"
+      />
+
+<SidebarMenuItem
+        to="/app-settings"
+        icon={<ManageAccountsIcon style={{ color: "orange", fontSize: "25px" }} />}
+        title="App Settings"
+        fontIcon="bi-layers"
+      />
+
       <SidebarMenuItem
         to="/sales"
         icon={
           <MonetizationOnIcon style={{ color: "orange", fontSize: "25px" }} />
         }
-        title="Sales"
+        title="Enquiry"
         fontIcon="bi-layers"
       />
 

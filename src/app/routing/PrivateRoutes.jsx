@@ -54,6 +54,8 @@ import { B2COrders } from '../pages/Orders/B2COrders'
 import { ViewB2cOrder } from '../pages/Orders/ViewB2cOrder'
 import { EditUsers } from '../pages/Users/EditUsers'
 import OrderHistory from '../pages/Vendors/OrderHistory'
+import { AppSettings } from '../pages/Settings/AppSettings'
+import { Memberships } from '../pages/Plans/Memberships'
 
 
 
@@ -325,7 +327,23 @@ const PrivateRoutes = () => {
             <CreatePlan />  
           </SuspensedView>
         }
-        />   
+        />
+<Route
+          path='memberships/*'
+          element={
+            <SuspensedView>
+              <Memberships />
+            </SuspensedView>
+          }
+        />
+<Route
+          path='app-settings/*'
+          element={
+            <SuspensedView>
+              <AppSettings />
+            </SuspensedView>
+          }
+        />
 
 <Route
           path='accounts/*'

@@ -91,8 +91,20 @@ export const Plans = () => {
             }}
           >
             <Grid container spacing={2}>
-              {plans.map((plan) => (
-                <Grid item xs={12} sm={6} md={4} lg={3} key={plan.id} sx={{ display: 'flex', justifyContent: 'center' }}>
+              {plans
+                .filter((plan) => {
+                  const q = (searchInput || '').trim().toLowerCase();
+                  if (!q) return true;
+                  return [plan.name, plan.price, plan.features, plan.priceType]
+                    .filter(Boolean)
+                    .some((v) => String(v).toLowerCase().includes(q));
+                })
+                .sort((a, b) => {
+                  // A-Z by name when search empty keeps natural order; sorted for readability
+                  return String(a.name || '').localeCompare(String(b.name || ''));
+                })
+                .map((plan) => (
+                <Grid item xs={12} sm={6} md={4} lg={3} key={plan.id || plan._id} sx={{ display: 'flex', justifyContent: 'center' }}>
                   <PlansCard plan={plan} />
                 </Grid>
               ))}

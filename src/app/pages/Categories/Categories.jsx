@@ -137,20 +137,18 @@ export const Categories = () => {
     setValue(newValue);
   };
 
-  const handleSearch = () => {
-    // const filteredData = rows.filter((row) =>
-    //   Object.values(row)
-    //     .filter((value) => typeof value === 'string') // Filter only string values
-    //     .some((value) =>
-    //       value.toLowerCase().includes(searchInput.toLowerCase())
-    //     )
-    // );
-    // setFilterRows(filteredData);
-  };
+  const handleSearch = () => {};
   const handleResetFilter = () => {
     setSearchInput('');
-    // setFilterRows(rows);
   };
+
+  const filteredCategoriesData = (CategoriesData || []).filter((el) => {
+    const q = (searchInput || '').trim().toLowerCase();
+    if (!q) return true;
+    return [el.name, el.description]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q));
+  });
 
   const handelView =(id) =>{
      navigate(`view-categorie/${id}`)
@@ -399,7 +397,7 @@ export const Categories = () => {
     { name: "Delete" },
   ];
   
-  const rows = CategoriesData.map((el) => {
+  const rows = filteredCategoriesData.map((el) => {
     const subCategories = subCategoryData[el.name] || [];
     return {
       Image: el.image ? (

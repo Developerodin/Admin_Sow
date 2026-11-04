@@ -89,12 +89,36 @@ const [update, setupdate] = useState(0);
     }
   
     try {
-      const response = await axios.patch(
-        `${Base_url}mandiRates/${id}/${selectedCategory}`,
-        {
-          newPrice,
-        }
-      );
+      // Prefer exact entry edit when history selection includes document/entry ids
+      const entryId = selectedCategory?.priceEntryId || selectedCategory?.entryId;
+      const documentId = selectedCategory?.mandiRatesDocId || selectedCategory?.documentId;
+      const categoryName =
+        typeof selectedCategory === "string"
+          ? selectedCategory
+          : selectedCategory?.category || selectedCategory?.name;
+      const subCategoryName =
+        typeof selectedCategory === "object"
+          ? selectedCategory?.subCategory || selectedCategory?.subCategoryRaw
+          : undefined;
+
+      let response;
+      if (documentId && entryId) {
+        response = await axios.patch(
+          `${Base_url}mandiRates/prices/${documentId}/${entryId}`,
+          { newPrice: Number(newPrice) }
+        );
+      } else {
+        response = await axios.patch(
+          `${Base_url}mandiRates/${id}/${encodeURIComponent(categoryName)}${
+            subCategoryName != null && subCategoryName !== ""
+              ? `/${encodeURIComponent(subCategoryName)}`
+              : "/null"
+          }`,
+          {
+            newPrice: Number(newPrice),
+          }
+        );
+      }
   
       if (response.status === 200) {
         alert(`Price for ${selectedCategory} updated successfully.`);
