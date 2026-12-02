@@ -49,11 +49,20 @@ const removeAuth = () => {
 
 export function setupAxios(axios: any) {
   axios.defaults.headers.Accept = 'application/json'
+  // ngrok free tier serves an interstitial HTML page to browsers unless this header is set
+  axios.defaults.headers.common['ngrok-skip-browser-warning'] = 'true'
   axios.interceptors.request.use(
-    (config: {headers: {Authorization: string}}) => {
+    (config: any) => {
+      if (!config.headers) config.headers = {}
+      config.headers['ngrok-skip-browser-warning'] = 'true'
+      config.headers['Accept'] = 'application/json'
+
       const auth = getAuth()
-      if (auth && auth.api_token) {
-        config.headers.Authorization = `Bearer ${auth.api_token}`
+      const sessionToken =
+        typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('token') : null
+      const bearer = (auth && auth.api_token) || sessionToken
+      if (bearer) {
+        config.headers.Authorization = `Bearer ${bearer}`
       }
 
       return config
